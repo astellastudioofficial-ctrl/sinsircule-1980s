@@ -1,0 +1,22 @@
+.sort-btn {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+}
+
+.sort-btn:hover {
+    color: #ffe600;
+}
+
+.admin-card {
+    background: rgba(10, 11, 11, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0.75rem;
+}
+
+.admin-status-pill {
+    font-family: 'Courier Prime', 'Sarabun', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}

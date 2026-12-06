@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidApplicantData(data) {
+      return data.keys().hasAll(['icName', 'discord', 'faction', 'role', 'status'])
+        && data.icName is string && data.icName.size() >= 1 && data.icName.size() <= 120
+        && data.discord is string && data.discord.size() >= 1 && data.discord.size() <= 120
+        && data.faction in ['town', 'circus']
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 200
+        && data.status in ['pending', 'interview', 'passed', 'failed']
+        && (!('ticketNo' in data) || (data.ticketNo is string && data.ticketNo.size() <= 20))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 2000))
+        && (!('customRoleTitle' in data) || (data.customRoleTitle is string && data.customRoleTitle.size() <= 200))
+        && (!('customImage' in data) || (data.customImage is string && data.customImage.size() <= 500));
+    }
+
+    match /sincircult_1980_applicants/{docId} {
+      allow read: if true;
+
+      allow create: if isValidApplicantData(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isValidApplicantData(request.resource.data)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+
+      allow delete: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

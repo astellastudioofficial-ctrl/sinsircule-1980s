@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal — SinCIRCULT (sincult SS2) Firestore</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Pridi:wght@400;600;700&family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        crt: { casing: '#8e8a7e', casingDark: '#69655b', bezel: '#2a2824', screen: '#0c0d0c' },
+                        tent: { dark: '#111312', fog: '#232826', crimson: '#5e1414', curtain: '#6e1616', rust: '#7a281d' },
+                        pop80: { lime: '#39ff14', red: '#ff1e1e', blue: '#1e2aff', yellow: '#ffe600', pink: '#ff47b6', purple: '#3a0ca3' },
+                        ticket: { kraft: '#c7a983', ink: '#8c2d19', boothRed: '#661a1a', boothTrim: '#d8ceb8' },
+                        parchment: { light: '#f3ead8', DEFAULT: '#e3d5b8', dark: '#c2b08e', ink: '#241811' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', '"Pridi"', 'serif'],
+                        marker: ['"Permanent Marker"', '"Pridi"', 'cursive'],
+                        typewriter: ['"Courier Prime"', '"Sarabun"', 'monospace'],
+                        sans: ['"Sarabun"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+</head>
+<body class="font-sans antialiased py-6 px-3 sm:px-6 relative">
+    <div class="fog-layer"></div>
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="relative z-20 max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-white/15">
+            <div>
+                <span class="font-typewriter text-xs text-pop80-lime uppercase tracking-widest">SINCIRCULT 1980 • FIRESTORE ADMIN</span>
+                <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white">ระบบจัดการรายชื่อผู้สมัคร (Firestore Live)</h1>
+            </div>
+            <a href="index.html" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-pop80-yellow/50 text-pop80-yellow text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                <i class="fa-solid fa-tv"></i>
+                <span>กลับหน้าตรวจสอบผู้เล่น</span>
+            </a>
+        </div>
+
+        <div class="bg-neutral-950/90 border border-white/15 rounded-xl p-3 mb-5 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+                <span id="firebase-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                <span id="firebase-status-text" class="font-typewriter text-amber-200">กำลังเชื่อมต่อ Firebase Firestore...</span>
+            </div>
+            <span class="font-typewriter text-[11px] text-parchment-dark">Collection: <code>sincircult_1980_applicants</code></span>
+        </div>
+
+        <div id="admin-gate" class="max-w-sm mx-auto bg-neutral-950/95 border-2 border-pop80-yellow/70 rounded-2xl p-6 sm:p-8 shadow-2xl my-10">
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-full bg-black border-2 border-pop80-yellow flex items-center justify-center mx-auto mb-3 text-pop80-yellow text-xl">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <h2 class="font-display text-xl font-bold text-white">Staff Access</h2>
+                <p class="text-xs text-parchment-dark mt-1">กรอกรหัสผ่านเพื่อเข้าถึงข้อมูล Firestore</p>
+            </div>
+            <form onsubmit="event.preventDefault(); window.unlockAdminPortal();" class="space-y-4">
+                <input type="password" id="admin-pass-input" placeholder="รหัสผ่านแอดมิน..." class="w-full px-4 py-3 rounded-xl bg-black border border-pop80-yellow/50 text-white text-center focus:outline-none focus:border-pop80-yellow">
+                <button type="submit" class="w-full py-3 rounded-xl bg-pop80-yellow hover:bg-yellow-300 text-black font-extrabold transition shadow-lg">
+                    เข้าสู่ระบบแอดมิน
+                </button>
+            </form>
+        </div>
+
+        <div id="admin-panel" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-neutral-950/90 border border-white/15 rounded-xl p-3.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="window.openApplicantModal()" class="px-3.5 py-2 rounded-lg bg-pop80-yellow hover:bg-yellow-300 text-black font-extrabold text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>เพิ่มผู้สมัครใหม่</span>
+                    </button>
+                    <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>นำเข้า CSV ลง Firestore</span>
+                        <input type="file" accept=".csv,.tsv,.txt" onchange="window.importCSVToFirestore(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="window.exportApplicantsCSV()" class="px-3.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>Export CSV</span>
+                    </button>
+                </div>
+                <button type="button" onclick="window.lockAdminPortal()" class="px-3 py-2 rounded-lg bg-tent-crimson hover:bg-red-900 border border-red-500/40 text-red-200 text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>ล็อกหน้าแอดมิน</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+                <div class="bg-black/80 border border-white/15 rounded-lg p-3">
+                    <p class="text-[11px] text-parchment-dark">ทั้งหมด</p>
+                    <p id="stat-total" class="font-display text-xl font-extrabold text-white">0</p>
+                </div>
+                <div class="bg-black/80 border border-amber-500/40 rounded-lg p-3">
+                    <p class="text-[11px] text-amber-300">รอตรวจ</p>
+                    <p id="stat-pending" class="font-display text-xl font-extrabold text-amber-400">0</p>
+                </div>
+                <div class="bg-black/80 border border-cyan-500/40 rounded-lg p-3">
+                    <p class="text-[11px] text-cyan-300">รอสัมภาษณ์</p>
+                    <p id="stat-interview" class="font-display text-xl font-extrabold text-cyan-400">0</p>
+                </div>
+                <div class="bg-black/80 border border-emerald-500/40 rounded-lg p-3">
+                    <p class="text-[11px] text-emerald-300">สัมภาษณ์ผ่าน</p>
+                    <p id="stat-passed" class="font-display text-xl font-extrabold text-emerald-400">0</p>
+                </div>
+                <div class="bg-black/80 border border-red-500/40 rounded-lg p-3">
+                    <p class="text-[11px] text-red-300">ไม่ผ่าน</p>
+                    <p id="stat-failed" class="font-display text-xl font-extrabold text-red-400">0</p>
+                </div>
+                <div class="bg-black/80 border border-pop80-yellow/40 rounded-lg p-3">
+                    <p class="text-[11px] text-pop80-yellow">คณะละคร / ผู้มาเยือน</p>
+                    <p class="font-display text-base font-extrabold text-pop80-yellow mt-0.5"><span id="stat-circus">0</span> / <span id="stat-town">0</span></p>
+                </div>
+            </div>
+
+            <div class="bg-black/80 border border-white/15 rounded-xl p-3 flex flex-col md:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-parchment-dark/60 text-xs"></i>
+                    <input type="text" id="admin-search" oninput="window.renderAdminTable()" placeholder="ค้นหาชื่อ IC, Discord, เลขตั๋ว หรือบทบาท..." class="w-full pl-8 pr-3 py-2 rounded-lg bg-neutral-900 border border-white/20 text-xs sm:text-sm text-white focus:outline-none focus:border-pop80-yellow">
+                </div>
+                <select id="admin-filter-faction" onchange="window.renderAdminTable()" class="px-3 py-2 rounded-lg bg-neutral-900 border border-white/20 text-xs sm:text-sm text-white focus:outline-none focus:border-pop80-yellow">
+                    <option value="all">ทุกฝ่าย</option>
+                    <option value="town">ผู้มาเยือน / เมือง</option>
+                    <option value="circus">คณะละครสัตว์ / พิเศษ</option>
+                </select>
+                <select id="admin-filter-status" onchange="window.renderAdminTable()" class="px-3 py-2 rounded-lg bg-neutral-900 border border-white/20 text-xs sm:text-sm text-white focus:outline-none focus:border-pop80-yellow">
+                    <option value="all">ทุกสถานะ</option>
+                    <option value="pending">รอตรวจ</option>
+                    <option value="interview">รอสัมภาษณ์</option>
+                    <option value="passed">สัมภาษณ์ผ่าน</option>
+                    <option value="failed">ไม่ผ่าน</option>
+                </select>
+            </div>
+
+            <div id="bulk-bar" class="hidden bg-neutral-950 border-2 border-pop80-yellow rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="bg-pop80-yellow text-black font-extrabold text-xs px-2.5 py-1 rounded">เลือกอยู่ <span id="selected-count">0</span> รายการ</span>
+                    <button type="button" onclick="window.clearSelection()" class="text-xs text-parchment-dark hover:text-white underline">ยกเลิก</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="window.bulkUpdateStatusFirestore('passed')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs">ผ่านทั้งหมด</button>
+                    <button type="button" onclick="window.bulkUpdateStatusFirestore('interview')" class="px-2.5 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-black font-extrabold text-xs">สัมภาษณ์ทั้งหมด</button>
+                    <button type="button" onclick="window.bulkUpdateStatusFirestore('failed')" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs">ไม่ผ่านทั้งหมด</button>
+                    <button type="button" onclick="window.bulkDeleteFirestore()" class="px-2.5 py-1.5 rounded-lg bg-black hover:bg-red-950 border border-red-500 text-red-300 font-bold text-xs">ลบที่เลือก</button>
+                </div>
+            </div>
+
+            <div class="bg-black/85 border border-white/20 rounded-xl overflow-hidden shadow-2xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-neutral-950 text-pop80-yellow font-typewriter text-xs uppercase border-b border-white/20">
+                                <th class="py-3 px-3 w-10 text-center">
+                                    <input type="checkbox" id="select-all-cb" onchange="window.toggleSelectAll(this.checked)" class="w-4 h-4 accent-pop80-yellow rounded cursor-pointer">
+                                </th>
+                                <th class="py-3 px-3 sort-btn" onclick="window.setSortColumn('ticketNo')">เลขตั๋ว <i class="fa-solid fa-sort text-[10px] ml-1"></i></th>
+                                <th class="py-3 px-3 sort-btn" onclick="window.setSortColumn('icName')">ชื่อ IC <i class="fa-solid fa-sort text-[10px] ml-1"></i></th>
+                                <th class="py-3 px-3 sort-btn" onclick="window.setSortColumn('discord')">Discord <i class="fa-solid fa-sort text-[10px] ml-1"></i></th>
+                                <th class="py-3 px-3 sort-btn" onclick="window.setSortColumn('role')">ฝ่าย & บทบาท <i class="fa-solid fa-sort text-[10px] ml-1"></i></th>
+                                <th class="py-3 px-3 text-center sort-btn" onclick="window.setSortColumn('status')">สถานะ <i class="fa-solid fa-sort text-[10px] ml-1"></i></th>
+                                <th class="py-3 px-3 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tbody" class="divide-y divide-white/10 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-letter-preview-box" class="hidden admin-card p-4 sm:p-6 border-2 border-pop80-yellow/70 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-white/15">
+                    <div>
+                        <span class="font-typewriter text-[11px] text-pop80-yellow uppercase">ADMIN DOCUMENT PREVIEW</span>
+                        <h3 id="admin-preview-title" class="font-display text-lg sm:text-xl font-bold text-white">ช่องดูจดหมาย / ตั๋วผู้สมัคร</h3>
+                    </div>
+                    <button type="button" onclick="window.closeAdminLetterPreview()" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-parchment text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>ปิดช่องดูจดหมาย</span>
+                    </button>
+                </div>
+                <div id="admin-letter-preview-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="applicant-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-neutral-900 border-2 border-pop80-yellow rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+            <div class="flex items-center justify-between pb-3 border-b border-white/15 mb-4">
+                <h3 id="modal-title" class="font-display text-xl font-bold text-pop80-yellow">เพิ่มผู้สมัคร</h3>
+                <button type="button" onclick="window.closeApplicantModal()" class="text-parchment-dark hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="event.preventDefault(); window.saveApplicantFirestore();" class="space-y-3.5">
+                <input type="hidden" id="modal-doc-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-typewriter text-pop80-yellow mb-1">ชื่อตัวละคร (IC Name) *</label>
+                        <input type="text" id="modal-ic" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/25 text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-typewriter text-pop80-yellow mb-1">เลขตั๋ว</label>
+                        <input type="text" id="modal-ticket" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/25 text-white text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-typewriter text-pop80-yellow mb-1">ชื่อ Discord *</label>
+                    <input type="text" id="modal-discord" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/25 text-white text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-typewriter text-pop80-yellow mb-1">สถานะ *</label>
+                        <select id="modal-status" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/25 text-white text-sm">
+                            <option value="pending">รอตรวจ</option>
+                            <option value="interview">รอสัมภาษณ์</option>
+                            <option value="passed">สัมภาษณ์ผ่าน</option>
+                            <option value="failed">ไม่ผ่าน</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-typewriter text-pop80-yellow mb-1">ฝ่าย *</label>
+                        <select id="modal-faction" onchange="window.updateRoleSelect()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/25 text-white text-sm">
+                            <option value="town">ผู้มาเยือน / เมือง (ได้ตั๋ว)</option>
+                            <option value="circus">คณะละครสัตว์ / พิเศษ (ได้จดหมาย)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-typewriter text-pop80-yellow mb-1">บทบาท *</label>
+                    <select id="modal-role" onchange="window.onModalRoleChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/25 text-white text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-typewriter text-pop80-yellow mb-1">ข้อความ / หมายเหตุ</label>
+                    <textarea id="modal-note" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/25 text-white text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-white/15">
+                    <button type="button" onclick="window.closeApplicantModal()" class="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-parchment-dark text-sm">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-pop80-yellow hover:bg-yellow-300 text-black font-extrabold text-sm">บันทึกลง Firestore</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

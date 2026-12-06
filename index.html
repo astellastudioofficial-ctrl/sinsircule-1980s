@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SinCIRCULT (sincult SS2) — 1980s CRT Circus Portal</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Pridi:wght@400;600;700&family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        crt: {
+                            casing: '#8e8a7e',
+                            casingDark: '#69655b',
+                            bezel: '#2a2824',
+                            screen: '#0c0d0c',
+                        },
+                        tent: {
+                            dark: '#111312',
+                            fog: '#232826',
+                            crimson: '#5e1414',
+                            curtain: '#6e1616',
+                            rust: '#7a281d',
+                        },
+                        pop80: {
+                            lime: '#39ff14',
+                            red: '#ff1e1e',
+                            blue: '#1e2aff',
+                            yellow: '#ffe600',
+                            pink: '#ff47b6',
+                            purple: '#3a0ca3',
+                        },
+                        ticket: {
+                            kraft: '#c7a983',
+                            ink: '#8c2d19',
+                            boothRed: '#661a1a',
+                            boothTrim: '#d8ceb8',
+                        },
+                        parchment: {
+                            light: '#f3ead8',
+                            DEFAULT: '#e3d5b8',
+                            dark: '#c2b08e',
+                            ink: '#241811',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', '"Pridi"', 'serif'],
+                        marker: ['"Permanent Marker"', '"Pridi"', 'cursive'],
+                        typewriter: ['"Courier Prime"', '"Sarabun"', 'monospace'],
+                        sans: ['"Sarabun"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+</head>
+<body class="font-sans antialiased selection:bg-pop80-red selection:text-white flex flex-col items-center justify-center py-4 sm:py-8 px-2 sm:px-6 relative">
+
+    <div class="fog-layer"></div>
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-45">
+        <svg viewBox="0 0 300 300" class="w-72 sm:w-96 h-auto absolute bottom-10 -left-16 text-tent-crimson/40">
+            <polygon points="150,20 20,160 280,160" fill="#4a1212"/>
+            <polygon points="150,20 85,160 150,160" fill="#2b2623"/>
+            <polygon points="150,20 215,160 280,160" fill="#2b2623"/>
+            <rect x="35" y="160" width="230" height="140" fill="#1b1817"/>
+            <line x1="150" y1="0" x2="150" y2="25" stroke="#8c7a6b" stroke-width="3"/>
+            <polygon points="150,2 185,10 150,18" fill="#7a1c1c"/>
+        </svg>
+
+        <svg viewBox="0 0 300 300" class="w-80 sm:w-[440px] h-auto absolute top-8 -right-20 text-tent-crimson/40">
+            <polygon points="150,25 15,165 285,165" fill="#591616"/>
+            <polygon points="150,25 80,165 150,165" fill="#262220"/>
+            <polygon points="150,25 220,165 285,165" fill="#262220"/>
+            <rect x="30" y="165" width="240" height="135" fill="#171514"/>
+            <line x1="150" y1="0" x2="150" y2="30" stroke="#8c7a6b" stroke-width="3"/>
+            <polygon points="150,4 190,12 150,20" fill="#8c2323"/>
+        </svg>
+    </div>
+
+    <div class="hidden lg:block fixed inset-0 pointer-events-none z-10 max-w-7xl mx-auto">
+        <div class="prop-float-left absolute left-4 xl:left-10 top-1/4 w-48 h-64 aged-letter-1980 rounded-sm p-4 border border-amber-950/40 shadow-2xl opacity-90">
+            <div class="coffee-ring -top-4 -left-4 scale-75"></div>
+            <div class="coffee-ring top-12 right-2 scale-50"></div>
+            <div class="w-24 h-14 bg-parchment-light border border-amber-900/30 shadow-md mt-24 -ml-2 transform rotate-12"></div>
+        </div>
+
+        <div class="prop-ticket-sway absolute left-12 xl:left-20 bottom-1/4 w-40 h-20 sacred-sinis-ticket rounded border-2 border-dashed border-neutral-900 p-2.5 shadow-2xl opacity-90">
+            <div class="border border-neutral-900 h-full flex flex-col items-center justify-center">
+                <span class="font-display font-black text-base tracking-widest text-neutral-900">TICKET</span>
+                <span class="font-typewriter text-[9px] text-neutral-800">★ ★ ★ ★ ★</span>
+            </div>
+        </div>
+
+        <div class="prop-float-right absolute right-6 xl:right-14 top-1/4 w-40 h-52 aged-letter-1980 rounded-sm p-3 border border-amber-950/40 shadow-2xl opacity-85">
+            <div class="w-8 h-10 bg-tent-crimson/80 border border-amber-900/50 ml-auto mb-3"></div>
+            <div class="space-y-2 opacity-40">
+                <div class="h-0.5 bg-amber-950 w-full"></div>
+                <div class="h-0.5 bg-amber-950 w-5/6"></div>
+                <div class="h-0.5 bg-amber-950 w-4/6"></div>
+                <div class="h-0.5 bg-amber-950 w-full"></div>
+            </div>
+        </div>
+
+        <div class="prop-float-left absolute right-10 xl:right-20 bottom-1/4 w-24 h-44 sacred-sinis-ticket rounded border-2 border-dashed border-neutral-900 p-2 shadow-2xl opacity-90 flex flex-col items-center justify-center">
+            <span class="font-typewriter text-[10px] font-bold text-neutral-800 mb-1">108/88</span>
+            <span class="font-display font-black text-lg tracking-widest text-neutral-900" style="writing-mode: vertical-rl; transform: rotate(180deg);">TICKETS</span>
+        </div>
+    </div>
+
+    <div class="relative z-20 w-full max-w-5xl mx-auto">
+        <div class="crt-monitor-casing rounded-[2rem] sm:rounded-[2.75rem] p-3.5 sm:p-7 pb-5 sm:pb-8">
+            <div class="crt-inner-bezel rounded-[1.5rem] sm:rounded-[2rem] p-2 sm:p-3.5">
+                <div id="crt-screen" class="crt-glass-screen crt-flicker-active rounded-[1.25rem] sm:rounded-[1.65rem] min-h-[560px] sm:min-h-[640px] flex flex-col justify-between">
+
+                    <div id="crt-scanline-overlay" class="crt-scanlines"></div>
+                    <div class="crt-glare"></div>
+
+                    <div class="relative z-20">
+                        <div class="relative h-14 sm:h-16 bg-gradient-to-b from-tent-curtain via-tent-crimson to-transparent border-b border-black/40 flex items-center justify-between px-4 sm:px-6">
+                            <a href="index.html" class="flex items-center gap-2 group focus:outline-none" title="กลับหน้าแรก">
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 relative transition-transform group-hover:scale-110 flex items-center justify-center">
+                                    <img src="logo1 NOBG-Photoroom.jpg" alt="SinCIRCULT Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain rounded-full drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                                    <div class="hidden w-10 h-10 rounded-full bg-tent-crimson border border-pop80-yellow items-center justify-center font-marker text-xs leading-none">
+                                        <span class="text-base text-blue-600 drop-shadow-[0_0_2px_#ffffff] -mr-0.5">S</span><span class="text-pop80-yellow">C</span>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.toggleSynthAudio()" id="btn-audio-toggle" class="px-2.5 py-1.5 rounded-lg bg-black/65 hover:bg-black border border-white/20 text-parchment-dark hover:text-pop80-yellow text-xs transition flex items-center gap-1.5" title="เปิด/ปิดเสียงบรรยากาศ 1980">
+                                    <i id="audio-icon" class="fa-solid fa-volume-xmark"></i>
+                                </button>
+                                <a href="admin.html" class="px-3 py-1.5 rounded-lg bg-black/75 hover:bg-black border border-parchment-dark/45 hover:border-pop80-yellow text-parchment hover:text-pop80-yellow text-xs font-semibold transition flex items-center gap-1.5 shadow-lg">
+                                    <i class="fa-solid fa-key text-[11px] text-pop80-yellow"></i>
+                                    <span>Admin</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <svg class="w-full h-12 -mt-2 pointer-events-none" viewBox="0 0 900 50" preserveAspectRatio="none">
+                            <path d="M0,8 Q225,45 450,14 T900,12" fill="none" stroke="#141110" stroke-width="2.5"/>
+                            <circle cx="60" cy="18" r="5" class="bulb-warm"/>
+                            <circle cx="135" cy="25" r="5" class="bulb-alt"/>
+                            <circle cx="215" cy="28" r="5" class="bulb-warm"/>
+                            <circle cx="300" cy="25" r="5" class="bulb-alt"/>
+                            <circle cx="380" cy="19" r="5" class="bulb-warm"/>
+                            <circle cx="520" cy="18" r="5" class="bulb-alt"/>
+                            <circle cx="605" cy="24" r="5" class="bulb-warm"/>
+                            <circle cx="690" cy="27" r="5" class="bulb-alt"/>
+                            <circle cx="775" cy="23" r="5" class="bulb-warm"/>
+                            <circle cx="845" cy="16" r="5" class="bulb-alt"/>
+                        </svg>
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-12 bg-gradient-to-r from-tent-curtain/85 via-tent-crimson/40 to-transparent z-10"></div>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-12 bg-gradient-to-l from-tent-curtain/85 via-tent-crimson/40 to-transparent z-10"></div>
+
+                    <section id="view-player" class="relative z-20 flex-1 flex flex-col items-center justify-between px-4 sm:px-10 pt-1 pb-6 animate-reveal">
+                        <div class="logo-animated-float my-1 sm:my-2 flex flex-col items-center">
+                            <div class="w-56 h-56 sm:w-68 sm:h-68 relative flex items-center justify-center">
+                                <img src="logo1 NOBG-Photoroom.jpg" alt="SinCIRCULT sincult SS2" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain rounded-2xl drop-shadow-[0_14px_24px_rgba(0,0,0,0.95)]">
+                                <div class="hidden flex-col items-center justify-center text-center p-6 rounded-full border-4 border-pop80-yellow bg-tent-crimson/90 shadow-2xl w-52 h-52">
+                                    <span class="font-marker text-2xl sm:text-3xl leading-none flex items-baseline justify-center">
+                                        <span class="text-4xl sm:text-5xl text-blue-600 drop-shadow-[0_0_3px_#ffffff] -mr-0.5">S</span><span class="text-pop80-yellow drop-shadow">inCIRCULT</span>
+                                    </span>
+                                    <span class="font-typewriter text-xs text-white font-bold mt-1.5">sincult SS2 - 1980</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-full max-w-2xl mx-auto">
+                            <div class="bg-gradient-to-b from-ticket-boothRed to-[#471111] border-4 border-[#8c6d46] rounded-t-xl py-2 px-6 text-center shadow-2xl mx-3 sm:mx-8 relative">
+                                <div class="border border-ticket-boothTrim/40 py-0.5 rounded">
+                                    <span class="font-display text-2xl sm:text-3xl font-black tracking-[0.22em] text-ticket-boothTrim drop-shadow-[0_2px_2px_rgba(0,0,0,0.9)]">
+                                        TICKETS
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-b from-[#4f1414] to-[#2e0b0b] border-x-4 border-b-4 border-[#8c6d46] rounded-b-2xl p-4 sm:p-6 shadow-2xl relative">
+                                <div class="border-2 border-ticket-boothTrim/80 rounded-xl p-4 sm:p-5 bg-black/35">
+                                    <h2 class="font-display text-xl sm:text-2xl font-extrabold text-center text-white mb-4 tracking-wide drop-shadow">
+                                        ตรวจสอบรายชื่อผู้สมัคร
+                                    </h2>
+
+                                    <form onsubmit="event.preventDefault(); window.searchApplicant();" class="flex flex-col sm:flex-row gap-2.5 max-w-lg mx-auto">
+                                        <input
+                                            type="text"
+                                            id="search-input"
+                                            placeholder="พิมพ์ชื่อ IC หรือชื่อ Discord..."
+                                            class="flex-1 px-4 py-3 rounded-lg bg-white text-neutral-950 placeholder-neutral-500 font-semibold text-sm sm:text-base border-2 border-ticket-boothTrim focus:outline-none focus:border-pop80-yellow shadow-inner"
+                                        >
+                                        <button type="submit" class="px-5 py-3 rounded-lg bg-gradient-to-b from-pop80-yellow to-amber-400 hover:from-yellow-300 hover:to-amber-300 text-black font-extrabold text-sm sm:text-base border-2 border-amber-700 shadow-lg transition flex items-center justify-center gap-2 whitespace-nowrap active:scale-95">
+                                            <span>ค้นหารายชื่อ</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="search-result-area" class="w-full max-w-2xl mx-auto mt-6"></div>
+                    </section>
+
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between px-4 sm:px-8 pt-3.5 sm:pt-4">
+                <div class="flex items-center gap-2">
+                    <span class="font-typewriter text-[10px] sm:text-xs font-bold tracking-widest text-neutral-900/70 uppercase">
+                        SINCIRCULT-80 • CRT MONITOR
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="window.toggleScanlines()" class="px-2.5 py-1 rounded bg-crt-casingDark hover:bg-neutral-700 text-[10px] font-typewriter text-neutral-200 border border-black/30 shadow-inner transition" title="เปิด/ปิดเส้นสแกนทีวี CRT">
+                        CRT FX
+                    </button>
+                    <div class="flex items-center gap-2 bg-crt-casingDark/70 px-3 py-1 rounded-md border border-black/30 shadow-inner">
+                        <span class="w-2.5 h-2.5 rounded-full crt-power-led"></span>
+                        <div class="w-6 h-3.5 bg-crt-casing border border-black/40 rounded-sm shadow"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
